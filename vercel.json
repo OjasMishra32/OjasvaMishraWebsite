@@ -26,6 +26,36 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/research\\+projects",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/research-projects",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/research",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/experience",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

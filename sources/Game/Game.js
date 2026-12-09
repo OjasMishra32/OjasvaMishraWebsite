@@ -104,7 +104,20 @@ export class Game
         // On a phone the About page comes first, and the 3D world is only
         // downloaded and built once the visitor asks for it
         const phone = Math.min(window.innerWidth, window.innerHeight) < 600 && matchMedia('(pointer: coarse)').matches
-        if(phone && !location.hash.match(/skip|world/i))
+
+        // An address like /research+projects goes straight to that part of
+        // the About page, on any device. The world waits behind it as it does
+        // on a phone, and is built when the page is closed.
+        const section = Game.sectionFromPath()
+
+        if(section)
+        {
+            if(section === 'research' || section === 'projects')
+                document.title = 'Research and projects · Ojasva Mishra'
+
+            await this.aboutFirst(section)
+        }
+        else if(phone && !location.hash.match(/skip|world/i))
             await this.aboutFirst()
 
         this.rendering = new Rendering()
@@ -283,10 +296,34 @@ export class Game
     }
 
     /**
+     * Addresses that open one part of the About page (the hosting config
+     * serves the site for each of them: vercel.json). null for any other.
+     */
+    static sectionFromPath()
+    {
+        const sections = {
+            'research+projects': 'research',
+            'research-projects': 'research',
+            'research': 'research',
+            'projects': 'projects',
+            'experience': 'experience',
+            'contact': 'contact',
+            'about': 'top',
+        }
+
+        let path = location.pathname
+
+        try { path = decodeURIComponent(path) }
+        catch(error) {}
+
+        return sections[path.replace(/^\/+|\/+$/g, '').replace(/ /g, '+').toLowerCase()] ?? null
+    }
+
+    /**
      * Shows the About page and waits. Resolves when it is closed (or its
      * "Explore the 3D world" button is used), which lets init() carry on.
      */
-    aboutFirst()
+    aboutFirst(section = 'top')
     {
         return new Promise((resolve) =>
         {
@@ -324,7 +361,7 @@ export class Game
                 }, 120)
             })
 
-            this.profile.open()
+            this.profile.open(section)
 
             // Once the page has settled, start fetching the world behind it
             setTimeout(() => { this.warmWorld() }, 3500)
