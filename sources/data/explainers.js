@@ -172,7 +172,7 @@ export const explainers = {
     'pid-gain': {
         accent: '#e8590c',
         line: 'Tunes a robot joint\'s controller for the torque its motor can actually deliver.',
-        proof: 'Under review at IEEE Transactions on Robotics · arXiv 2601.18639',
+        proof: 'Pending review at IEEE Transactions on Robotics · arXiv 2601.18639',
         panels: [
             { draw: 'plot', caption: 'Every motor has a torque limit', sub: 'Ask for more and an ordinary controller overshoots' },
             { draw: 'sheets', images: [ `${ART}/arxiv-p8.png`, `${ART}/arxiv-p1.png` ], caption: 'So the limit goes into the tuning itself', sub: 'Stability regions, anti-windup and a search that rejects unsafe gains' },
@@ -183,7 +183,7 @@ export const explainers = {
     scig: {
         accent: '#0a84ff',
         line: 'A safety filter that keeps a robot joint in its safe range even when its commands are tampered with.',
-        proof: 'Under review at IEEE IROS',
+        proof: 'Pending review at IEEE IROS',
         panels: [
             { img: `${ART}/scig-franka.jpg`, caption: 'A robot arm whose signals are attacked', sub: 'Sensor readings biased, packets dropped' },
             { img: `${ART}/scig-method.png`, fit: 'contain', background: '#ffffff', caption: 'A filter checks each command first', sub: 'It wraps the controller you already have: PID, MPC or impedance' },
@@ -194,7 +194,7 @@ export const explainers = {
     'feedback-authority': {
         accent: '#7c5cff',
         line: 'Bounds how much damage a command can do if it slips past the attack detector.',
-        proof: 'IEEE ICRA 2027',
+        proof: 'Pending review at IEEE ICRA',
         panels: [
             { draw: 'say', who: 'The threat', text: 'An attacker replaces or drops a robot\'s fast state messages.', caption: 'Some attacks get past any detector', sub: 'Especially on joints that are torque-limited' },
             { img: `${ART}/icra-fig1.png`, fit: 'contain', background: '#ffffff', caption: 'So bound what an accepted message can do', sub: 'To the torque, before the torque filter' },

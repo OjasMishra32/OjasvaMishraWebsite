@@ -258,7 +258,7 @@ export const projectCards = {
 
 export const researchCards = {
     'pid-gain': [
-        H([ 1, 1, 6, 2 ], 'PID gains under saturation', 'Tuning a robot joint\'s controller for the torque its motor can actually deliver.', 'Under review at IEEE Transactions on Robotics · with Xiaolong Wu and Min Xu, CMU'),
+        H([ 1, 1, 6, 2 ], 'PID gains under saturation', 'Tuning a robot joint\'s controller for the torque its motor can actually deliver.', 'Pending review at IEEE Transactions on Robotics · with Xiaolong Wu and Min Xu, CMU'),
         I([ 7, 1, 3, 4 ], 'arxiv-p1', 'arXiv:2601.18639', contain),
         I([ 10, 1, 3, 4 ], 'arxiv-p8', 'Results from the paper', contain),
         S([ 1, 3, 3, 1 ], '0.687 → 0.470', 'median tracking error (IAE) after robust tuning'),
@@ -274,7 +274,7 @@ export const researchCards = {
     ],
 
     'scig': [
-        H([ 1, 1, 5, 2 ], 'SCIG++', 'A safety filter that keeps a robot joint in its safe range even when its commands are under attack.', 'Under review at IEEE IROS · CMU Robotics Institute'),
+        H([ 1, 1, 5, 2 ], 'SCIG++', 'A safety filter that keeps a robot joint in its safe range even when its commands are under attack.', 'Pending review at IEEE IROS · CMU Robotics Institute'),
         I([ 6, 1, 7, 3 ], 'scig-franka', 'The Franka Emika Panda arms used in the demonstration'),
         ST([ 1, 3, 5, 2 ], [
             [ 'Attack', 'Sensor bias or dropped packets' ],
@@ -288,7 +288,7 @@ export const researchCards = {
     ],
 
     'feedback-authority': [
-        H([ 1, 1, 6, 2 ], 'Bounding feedback authority', 'How much can a command do if it still gets past the attack detector?', 'IEEE ICRA 2027 · CMU Robotics Institute'),
+        H([ 1, 1, 6, 2 ], 'Bounding feedback authority', 'How much can a command do if it still gets past the attack detector?', 'Pending review at IEEE ICRA · CMU Robotics Institute'),
         I([ 7, 1, 6, 3 ], 'icra-fig1', 'Only the fast message channel can be corrupted. The checkpoint channel is protected.', contain),
         ST([ 1, 3, 6, 2 ], [
             [ 'Assume', 'An attacker can replace or drop fast state messages' ],
