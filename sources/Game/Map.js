@@ -1,0 +1,173 @@
+import { clamp } from 'three/src/math/MathUtils.js'
+import { Game } from './Game.js'
+import { disc, mapHalf, stops } from '../data/route.js'
+
+export class Map
+{
+    constructor()
+    {
+        this.game = Game.getInstance()
+
+        this.initiated = false
+        this.modal = this.game.modals.items.get('map')
+        this.element = this.modal.element.querySelector('.js-map-container')
+
+        this.setTrigger()
+        this.setInputs()
+
+        this.modal.events.on('open', () =>
+        {
+            if(!this.initiated)
+                this.init()
+
+            this.texture.update()
+        })
+    }
+
+    init()
+    {
+        this.initiated = true
+        
+        this.setLocations()
+        this.setPlayer()
+        this.setTexture()
+
+        this.game.ticker.events.on('tick', () =>
+        {
+            this.update()
+        }, 14)
+    }
+
+    setLocations()
+    {
+        this.locations = {}
+        // One pin per stop on the route
+        this.locations.items = stops.map(stop => ({ name: stop.label, respawnName: stop.respawn, position: stop, offset: { x: 0, y: 0 } }))
+
+        for(const item of this.locations.items)
+        {
+            const mapPosition = this.worldToMap({ x: item.position.x, z: item.position.z })
+
+            // HTML
+            const html = /* html */`
+                <div class="pin"></div>
+                <div class="name-container">
+                    <div class="name">${item.name}</div>
+                </div>
+            `
+
+            const element = document.createElement('div')
+            element.classList.add('location')
+            element.innerHTML = html
+            element.style.left = `${(mapPosition.x + item.offset.x)* 100}%`
+            element.style.top = `${(mapPosition.y + item.offset.y)* 100}%`
+            element.style.zIndex = Math.round(mapPosition.y * 1000)
+            
+            this.element.append(element)
+
+            element.addEventListener('click', () =>
+            {
+                this.game.player.respawn(item.respawnName, () =>
+                {
+                    this.game.view.focusPoint.isTracking = true
+                })
+                this.game.modals.close()
+            })
+        }
+    }
+    
+    setPlayer()
+    {
+        this.player = {}
+        this.player.element = this.element.querySelector('.js-player')
+        this.player.roundedPosition = { x: 0, y: 0 }
+    }
+    
+    setTexture()
+    {
+        this.texture = {}
+        this.texture.element = this.element.querySelector('.js-texture')
+
+        this.texture.element.addEventListener('load', () =>
+        {
+            this.texture.element.classList.add('is-visible')
+        })
+
+        // One drawing for every hour: the map is already dark
+        this.texture.update = () =>
+        {
+            if(!this.texture.element.getAttribute('src'))
+                this.texture.element.src = 'ui/map/map.webp'
+        }
+    }
+
+    setTrigger()
+    {
+        const element = this.game.domElement.querySelector('.js-map-trigger')
+        
+        element.addEventListener('click', (event) =>
+        {
+            this.game.modals.open('map')
+        })
+        element.addEventListener('keydown', (event) =>
+        {
+            event.preventDefault()
+        })
+    }
+
+    setInputs()
+    {
+        // Inputs keyboard
+        this.game.inputs.addActions([
+            { name: 'map', categories: [ 'modal', 'menu', 'wandering' ], keys: [ 'Keyboard.m', 'Keyboard.KeyM' ] },
+        ])
+        this.game.inputs.events.on('map', (action) =>
+        {
+            if(action.active)
+            {
+                if(!this.modal.isOpen)
+                    this.game.modals.open('map')
+                else
+                    this.game.modals.close()
+            }
+        })
+    }
+
+    worldToMap(coordinates)
+    {
+        let x = coordinates.x
+        let y = typeof coordinates.z !== 'undefined' ? coordinates.z : coordinates.y
+
+        // The picture covers the square around the disc
+        x = (x - (disc.x - mapHalf)) / (mapHalf * 2)
+        y = (y - (disc.z - mapHalf)) / (mapHalf * 2)
+
+        x = clamp(x, 0, 1)
+        y = clamp(y, 0, 1)
+
+        return { x, y }
+    }
+
+    update()
+    {
+        if(!this.modal.isOpen)
+            return
+
+        const playerRoundedX = Math.round(this.game.player.position.x)
+        const playerRoundedY = Math.round(this.game.player.position.z)
+
+        if(playerRoundedX !== this.player.roundedPosition.x || playerRoundedY !== this.player.roundedPosition.y)
+        {
+            this.player.roundedPosition.x = playerRoundedX
+            this.player.roundedPosition.y = playerRoundedY
+
+            const playerCoordinates = this.worldToMap(this.player.roundedPosition)
+            const x = Math.round(playerCoordinates.x * 1000) / 10
+            const y = Math.round(playerCoordinates.y * 1000) / 10
+
+            this.player.element.style.left = `${x}%`
+            this.player.element.style.top = `${y}%`
+            this.player.element.style.transform = `rotate(${-this.game.physicalVehicle.yRotation}rad)`
+        }
+    }
+}
